@@ -6,6 +6,7 @@ import { heroContent, utilityCards, type HomepageNewsItem } from '@/data/homepag
 import type { HomepageEvent, HomepageExecutive } from '@/data/homepageRoundTwo'
 import { LatestNews } from './LatestNews'
 import { RoundTwoSections } from './RoundTwoSections'
+import { StatsStrip, type HomepageStat } from './StatsStrip'
 
 interface HomepageProps {
   events: HomepageEvent[]
@@ -13,6 +14,28 @@ interface HomepageProps {
   eventsArePlaceholder: boolean
   executivesArePlaceholder: boolean
   newsItems: HomepageNewsItem[]
+  stats: HomepageStat[]
+}
+
+/** Splits the headline into words for the reveal; the last two words get the marker highlight. */
+function HeroWords({ text }: { text: string }) {
+  const words = text.split(/\s+/).filter(Boolean)
+  const highlightFrom = words.length >= 3 ? words.length - 2 : words.length
+  return (
+    <span aria-hidden="true">
+      {words.map((word, i) => (
+        <span key={`${word}-${i}`}>
+          <span
+            className={i >= highlightFrom ? 'rs-hero-word rs-hero-hl' : 'rs-hero-word'}
+            style={{ ['--i' as string]: i }}
+          >
+            {word}
+          </span>
+          {i < words.length - 1 ? ' ' : null}
+        </span>
+      ))}
+    </span>
+  )
 }
 
 const hubIcons = {
@@ -28,6 +51,7 @@ export function Homepage({
   eventsArePlaceholder,
   executivesArePlaceholder,
   newsItems,
+  stats,
 }: HomepageProps) {
   return (
     <main className="rs-main">
@@ -45,7 +69,9 @@ export function Homepage({
             />
           </div>
           <div className="rs-hero-copy">
-            <h1 id="rs-hero-title">{heroContent.headline}</h1>
+            <h1 aria-label={heroContent.headline} id="rs-hero-title">
+              <HeroWords text={heroContent.headline} />
+            </h1>
             <p>{heroContent.subline}</p>
             <div className="rs-hero-actions">
               <Link className="rs-btn rs-btn-green" href={heroContent.primary.href}>
@@ -73,6 +99,8 @@ export function Homepage({
             )
           })}
         </section>
+
+        <StatsStrip stats={stats} />
 
         <LatestNews items={newsItems} />
         <RoundTwoSections

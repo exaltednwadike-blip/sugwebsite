@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import configPromise from '@payload-config'
 import { Homepage } from '@/components/SUG/Homepage'
+import type { HomepageStat } from '@/components/SUG/StatsStrip'
 import {
   getPlaceholderEvents,
   placeholderExecutives,
@@ -16,6 +17,14 @@ export const dynamic = 'force-dynamic'
 
 const TOP_OFFICES = ['president', 'vice_president', 'speaker'] as const
 
+/** Public counts shown in the homepage stats strip. Access rules decide what counts as public. */
+const STAT_SOURCES = [
+  { collection: 'posts', label: 'News stories', href: '/news' },
+  { collection: 'memos', label: 'Official memos', href: '/memos' },
+  { collection: 'events', label: 'Events hosted', href: '/events' },
+  { collection: 'resources', label: 'Resources shared', href: '/resources' },
+] as const
+
 function topRank(office: string | null | undefined): number {
   const index = TOP_OFFICES.findIndex((o) => o === office)
   return index === -1 ? 99 : index
@@ -24,7 +33,7 @@ function topRank(office: string | null | undefined): number {
 export default async function HomePage() {
   const payload = await getPayload({ config: configPromise })
   const now = new Date().toISOString()
-  const [eventResult, executiveResult, postsResult] = await Promise.all([
+  const [eventResult, executiveResult, postsResult, ...counts] = await Promise.all([
     payload.find({
       collection: 'events',
       depth: 1,
@@ -52,7 +61,22 @@ export default async function HomePage() {
       sort: '-publishedAt',
       where: { _status: { equals: 'published' } },
     }),
+    ...STAT_SOURCES.map(({ collection }) =>
+      payload
+        .count({ collection, overrideAccess: false })
+        .then((r) => r.totalDocs)
+        .catch((err: unknown) => {
+          payload.logger.error({ err }, `Homepage stats: could not count ${collection}`)
+          return 0
+        }),
+    ),
   ])
+
+  const stats: HomepageStat[] = STAT_SOURCES.map(({ label, href }, i) => ({
+    label,
+    href,
+    value: counts[i] ?? 0,
+  })).filter((s) => s.value > 0)
 
   const eventItems: HomepageEvent[] = eventResult.docs.map((event) => ({
     title: event.title,
@@ -112,6 +136,7 @@ export default async function HomePage() {
       executives={executiveItems.length > 0 ? executiveItems : placeholderExecutives}
       executivesArePlaceholder={executiveItems.length === 0}
       newsItems={newsItems.length > 0 ? newsItems : fallbackNewsItems}
+      stats={stats}
     />
   )
 }

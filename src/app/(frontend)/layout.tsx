@@ -18,6 +18,7 @@ import './restyle.css'
 import './inner.css'
 import './tune.css'
 import './portraits.css'
+import './motion.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
 const dmSans = DM_Sans({
