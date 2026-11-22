@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 import { PageBanner } from '@/components/SUG/PageBanner'
 import { Pager } from '@/components/SUG/Pager'
 import { formatDate } from '@/utilities/formatDate'
+import { focalPosition } from '@/utilities/focalPosition'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 type NewsPageProps = {
@@ -82,15 +83,25 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         {posts.docs.length > 0 ? (
           <div className="rs-news-grid">
             {posts.docs.map((post) => {
-              const image = typeof post.heroImage === 'object' && post.heroImage ? post.heroImage : null
+              const image =
+                typeof post.heroImage === 'object' && post.heroImage ? post.heroImage : null
               const category = post.categories?.find((item) => typeof item === 'object')
-              const src = image?.url ? getMediaUrl(image.url, image.updatedAt) : '/images/news-1.jpg'
+              const src = image?.url
+                ? getMediaUrl(image.url, image.updatedAt)
+                : '/images/news-1.jpg'
 
               return (
                 <article className="rs-news-card" key={post.id}>
                   <Link className="rs-news-link" href={`/news/${post.slug}`}>
                     <div className="rs-news-image">
-                      <Image alt={image?.alt || ''} fill sizes="(min-width: 900px) 33vw, 100vw" src={src} unoptimized />
+                      <Image
+                        alt={image?.alt || ''}
+                        fill
+                        sizes="(min-width: 900px) 33vw, 100vw"
+                        src={src}
+                        style={{ objectPosition: focalPosition(image) }}
+                        unoptimized
+                      />
                     </div>
                     <div className="rs-news-body">
                       <div className="rs-news-meta">
@@ -115,13 +126,17 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         ) : (
           <div className="rs-empty-state">
             <Image alt="" height={160} src="/images/empty-state.png" width={160} />
-            <h2>No news found just yet</h2>
+            <h2>No stories to show</h2>
             <p>
               {selectedCategory
-                ? `There are no published stories in ${selectedCategory.title} yet.`
-                : 'Published SUG stories will appear here. Please check back soon.'}
+                ? `There are no stories in ${selectedCategory.title} right now.`
+                : 'There are no stories right now.'}
             </p>
-            {selectedCategory && <Link className="rs-btn rs-btn-green" href="/news">See all news</Link>}
+            {selectedCategory && (
+              <Link className="rs-btn rs-btn-green" href="/news">
+                See all news
+              </Link>
+            )}
           </div>
         )}
 

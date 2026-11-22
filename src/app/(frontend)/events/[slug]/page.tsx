@@ -57,14 +57,15 @@ export default async function EventDetailPage({ params }: EventDetailProps) {
             <ArrowLeft aria-hidden="true" size={16} /> Back to events
           </Link>
           {banner?.url && (
-            <div className="rs-article-cover">
+            <div className="rs-article-cover rs-article-cover--full">
               <Image
                 alt={banner.alt || ''}
-                fill
+                height={banner.height || 900}
                 priority
                 sizes="(min-width: 800px) 800px, 100vw"
                 src={getMediaUrl(banner.url, banner.updatedAt)}
                 unoptimized
+                width={banner.width || 1600}
               />
             </div>
           )}
@@ -79,7 +80,8 @@ export default async function EventDetailPage({ params }: EventDetailProps) {
                   {event.endsAt && (
                     <>
                       {' '}
-                      &ndash; <time dateTime={event.endsAt}>{formatLagosDateTime(event.endsAt)}</time>
+                      &ndash;{' '}
+                      <time dateTime={event.endsAt}>{formatLagosDateTime(event.endsAt)}</time>
                     </>
                   )}
                 </span>
@@ -111,6 +113,7 @@ export async function generateMetadata({ params }: EventDetailProps): Promise<Me
   return {
     title: `${event.title} | Student Union Government`,
     description:
-      event.description || `${event.title} at ${event.venue || 'University of Nigeria, Enugu Campus'}.`,
+      event.description ||
+      `${event.title} at ${event.venue || 'University of Nigeria, Enugu Campus'}.`,
   }
 }

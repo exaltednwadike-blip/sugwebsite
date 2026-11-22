@@ -7,8 +7,6 @@ import type { HomepageEvent, HomepageExecutive } from '@/data/homepageRoundTwo'
 interface RoundTwoSectionsProps {
   events: HomepageEvent[]
   executives: HomepageExecutive[]
-  eventsArePlaceholder: boolean
-  executivesArePlaceholder: boolean
 }
 
 function getInitials(fullName: string): string {
@@ -33,25 +31,17 @@ function formatEventDate(startsAt: string): { day: string; month: string; time: 
   }
 }
 
-export function RoundTwoSections({
-  events,
-  executives,
-  eventsArePlaceholder,
-  executivesArePlaceholder,
-}: RoundTwoSectionsProps) {
+export function RoundTwoSections({ events, executives }: RoundTwoSectionsProps) {
   return (
     <>
-      <section aria-labelledby="rs-events-title" className="rs-section">
-        <div className="rs-section-head">
-          <h2 id="rs-events-title">Coming up</h2>
-          <Link className="rs-see-all" href="/events">
-            See all events <ArrowRight aria-hidden="true" size={16} />
-          </Link>
-        </div>
-        {eventsArePlaceholder && (
-          <p className="rs-sample-note">Sample events - replace with current SUG listings.</p>
-        )}
-        {events.length > 0 ? (
+      {events.length > 0 && (
+        <section aria-labelledby="rs-events-title" className="rs-section">
+          <div className="rs-section-head">
+            <h2 id="rs-events-title">Coming up</h2>
+            <Link className="rs-see-all" href="/events">
+              See all events <ArrowRight aria-hidden="true" size={16} />
+            </Link>
+          </div>
           <ul className="rs-events">
             {events.map(({ startsAt, title, venue }) => {
               const date = formatEventDate(startsAt)
@@ -76,59 +66,54 @@ export function RoundTwoSections({
               )
             })}
           </ul>
-        ) : (
-          <p className="rs-empty">No upcoming events have been announced yet.</p>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section aria-labelledby="rs-exec-title" className="rs-section">
-        <div className="rs-section-head">
-          <h2 id="rs-exec-title">Meet your leaders</h2>
-        </div>
-        {executivesArePlaceholder && (
-          <p className="rs-sample-note">
-            Sample profiles. They are replaced as soon as the President, Vice President or Speaker is
-            added in the SUG admin panel.
-          </p>
-        )}
-        {executives.length > 0 ? (
-          <div className="rs-exec-grid">
-            {executives.map(({ fullName, id, photoUrl, position }) => (
-              <article className="rs-exec-card" key={id ?? `${fullName}-${position}`}>
-                {photoUrl ? (
-                  <Image
-                    alt={`${fullName}, ${position}`}
-                    className="rs-portrait"
-                    height={450}
-                    sizes="180px"
-                    src={photoUrl}
-                    unoptimized
-                    width={360}
-                  />
-                ) : (
-                  <div aria-hidden="true" className="rs-portrait rs-portrait-initials">
-                    {getInitials(fullName)}
-                  </div>
-                )}
-                <h3>{fullName}</h3>
-                <p>{position}</p>
-                <Link className="rs-btn rs-btn-outline" href={id ? `/officials/${id}` : '/officials'}>
-                  View Profile
-                  <ArrowRight aria-hidden="true" size={16} />
-                </Link>
-              </article>
-            ))}
+      {executives.length > 0 && (
+        <section aria-labelledby="rs-exec-title" className="rs-section">
+          <div className="rs-section-head">
+            <h2 id="rs-exec-title">Meet your leaders</h2>
           </div>
-        ) : (
-          <p className="rs-empty">Leadership profiles will appear here soon.</p>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 24 }}>
-          <Link className="rs-btn rs-btn-green" href="/officials">
-            Meet all officials
-            <ArrowRight aria-hidden="true" size={17} />
-          </Link>
-        </div>
-      </section>
+          {executives.length > 0 && (
+            <div className="rs-exec-grid">
+              {executives.map(({ fullName, id, photoUrl, position }) => (
+                <article className="rs-exec-card" key={id ?? `${fullName}-${position}`}>
+                  {photoUrl ? (
+                    <Image
+                      alt={`${fullName}, ${position}`}
+                      className="rs-portrait"
+                      height={450}
+                      sizes="180px"
+                      src={photoUrl}
+                      unoptimized
+                      width={360}
+                    />
+                  ) : (
+                    <div aria-hidden="true" className="rs-portrait rs-portrait-initials">
+                      {getInitials(fullName)}
+                    </div>
+                  )}
+                  <h3>{fullName}</h3>
+                  <p>{position}</p>
+                  <Link
+                    className="rs-btn rs-btn-outline"
+                    href={id ? `/officials/${id}` : '/officials'}
+                  >
+                    View Profile
+                    <ArrowRight aria-hidden="true" size={16} />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 24 }}>
+            <Link className="rs-btn rs-btn-green" href="/officials">
+              Meet all officials
+              <ArrowRight aria-hidden="true" size={17} />
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="rs-welfare-title" className="rs-section">
         <div className="rs-welfare">

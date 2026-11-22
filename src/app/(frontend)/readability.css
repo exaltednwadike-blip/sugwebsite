@@ -1,0 +1,109 @@
+/* Readability and mobile image fixes. Loaded last so it wins over tune.css. */
+
+:root {
+  /* Slightly darker supporting text so it does not look washed out on phones */
+  --rs-muted: #2f4a3c;
+  --sug-muted: #2f4a3c;
+}
+
+/* Small text that tune.css shrank below a comfortable reading size */
+.rs-brand-sub {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.rs-hub-desc {
+  font-size: 0.82rem;
+  color: var(--rs-muted);
+}
+.rs-chip,
+.rs-ref {
+  font-size: 0.76rem;
+}
+.rs-date-tile span {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.rs-exec-card p {
+  color: var(--rs-muted);
+  font-weight: 500;
+}
+
+/* "Breaking:" was lime text on green, which is hard to read. Make it a lime pill with dark text. */
+.rs-ticker-label {
+  background: var(--rs-lime);
+  color: var(--rs-dark);
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* Article and rich text body: solid dark text, not the template's grey */
+.rs-article-body,
+.payload-richtext.prose {
+  --tw-prose-body: #1f3529;
+  --tw-prose-headings: var(--rs-dark);
+  --tw-prose-bold: var(--rs-dark);
+  --tw-prose-links: var(--rs-green);
+  --tw-prose-bullets: var(--rs-green);
+  --tw-prose-counters: var(--rs-muted);
+  --tw-prose-quotes: var(--rs-dark);
+  color: #1f3529;
+}
+
+/* Article and event photos: show the whole picture instead of cropping it to 16:9 */
+.rs-article-cover--full {
+  aspect-ratio: auto;
+  display: flex;
+  justify-content: center;
+}
+.rs-article-cover--full img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+/* Homepage photo: UNEC gate sits right of centre, keep it in frame */
+.rs-hero-img {
+  object-position: 62% 72%;
+}
+.rs-hero-credit {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  z-index: 2;
+  font-size: 0.7rem;
+  color: #fff;
+  background: rgba(10, 61, 42, 0.7);
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+/* Phones: show photos as large as they appear on a PC instead of small fixed boxes */
+@media (max-width: 1023px) {
+  .rs-hero-media {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    max-height: 520px;
+  }
+  .rs-hero-img {
+    object-position: 60% 70%;
+  }
+}
+
+@media (max-width: 639px) {
+  .rs-exec-card .rs-portrait,
+  .rs-portrait {
+    width: min(100%, 300px);
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+  .rs-profile-portrait {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+}

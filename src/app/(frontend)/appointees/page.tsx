@@ -77,8 +77,8 @@ export default async function AppointeesPage() {
         ) : (
           <div className="rs-empty-state">
             <Image alt="" height={160} src="/images/empty-state.png" width={160} />
-            <h2>Appointees will appear here</h2>
-            <p>The list of appointees has not been published yet. Please check back soon.</p>
+            <h2>No appointees listed</h2>
+            <p>There are no current appointees to show.</p>
           </div>
         )}
       </div>

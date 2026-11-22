@@ -91,8 +91,8 @@ export default async function OfficialsPage() {
         {members.length === 0 ? (
           <div className="rs-empty-state">
             <Image alt="" height={160} src="/images/empty-state.png" width={160} />
-            <h2>Official profiles are on the way</h2>
-            <p>Current SUG officials will appear here soon.</p>
+            <h2>No officials to show</h2>
+            <p>There are no current officials listed.</p>
           </div>
         ) : (
           <>

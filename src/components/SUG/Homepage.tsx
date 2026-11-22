@@ -11,8 +11,6 @@ import { StatsStrip, type HomepageStat } from './StatsStrip'
 interface HomepageProps {
   events: HomepageEvent[]
   executives: HomepageExecutive[]
-  eventsArePlaceholder: boolean
-  executivesArePlaceholder: boolean
   newsItems: HomepageNewsItem[]
   stats: HomepageStat[]
 }
@@ -45,14 +43,7 @@ const hubIcons = {
   welfare: ShieldCheck,
 } as const
 
-export function Homepage({
-  events,
-  executives,
-  eventsArePlaceholder,
-  executivesArePlaceholder,
-  newsItems,
-  stats,
-}: HomepageProps) {
+export function Homepage({ events, executives, newsItems, stats }: HomepageProps) {
   return (
     <main className="rs-main">
       <div className="rs-wrap">
@@ -67,6 +58,14 @@ export function Homepage({
               src={heroContent.image}
               unoptimized
             />
+            <a
+              className="rs-hero-credit"
+              href={heroContent.imageCredit.href}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {heroContent.imageCredit.label}
+            </a>
           </div>
           <div className="rs-hero-copy">
             <h1 aria-label={heroContent.headline} id="rs-hero-title">
@@ -103,12 +102,7 @@ export function Homepage({
         <StatsStrip stats={stats} />
 
         <LatestNews items={newsItems} />
-        <RoundTwoSections
-          events={events}
-          eventsArePlaceholder={eventsArePlaceholder}
-          executives={executives}
-          executivesArePlaceholder={executivesArePlaceholder}
-        />
+        <RoundTwoSections events={events} executives={executives} />
       </div>
     </main>
   )

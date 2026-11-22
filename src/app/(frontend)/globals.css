@@ -234,6 +234,7 @@
 
 html {
   opacity: 0;
+  color-scheme: light;
 }
 
 html[data-theme='dark'],

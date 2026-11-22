@@ -107,7 +107,7 @@ export default async function ExecutiveProfilePage({ params }: ExecutiveProfileP
               </p>
             )}
             {!member.officeHours && !member.publicEmail && !member.publicPhone && (
-              <p>Contact details have not been added yet. Send a message using the form below.</p>
+              <p>Send a message using the form below.</p>
             )}
           </section>
 

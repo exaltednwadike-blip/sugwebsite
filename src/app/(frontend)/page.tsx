@@ -3,13 +3,9 @@ import type { Metadata } from 'next'
 import configPromise from '@payload-config'
 import { Homepage } from '@/components/SUG/Homepage'
 import type { HomepageStat } from '@/components/SUG/StatsStrip'
-import {
-  getPlaceholderEvents,
-  placeholderExecutives,
-  type HomepageEvent,
-  type HomepageExecutive,
-} from '@/data/homepageRoundTwo'
-import { latestNews, type HomepageNewsItem } from '@/data/homepage'
+import type { HomepageEvent, HomepageExecutive } from '@/data/homepageRoundTwo'
+import type { HomepageNewsItem } from '@/data/homepage'
+import { focalPosition } from '@/utilities/focalPosition'
 import { getPhotoUrl } from '@/utilities/photoUrl'
 import { getPayload } from 'payload'
 
@@ -120,24 +116,13 @@ export default async function HomePage() {
       excerpt: post.meta?.description ?? '',
       imageUrl:
         post.heroImage && typeof post.heroImage === 'object' ? (post.heroImage.url ?? null) : null,
+      imagePosition: focalPosition(
+        post.heroImage && typeof post.heroImage === 'object' ? post.heroImage : null,
+      ),
     }
   })
-  const fallbackNewsItems: HomepageNewsItem[] = latestNews.map((item) => ({
-    ...item,
-    categorySlug: item.category.toLowerCase().replace(/\s+/g, '-'),
-    slug: null,
-    imageUrl: null,
-  }))
-
   return (
-    <Homepage
-      events={eventItems.length > 0 ? eventItems : getPlaceholderEvents()}
-      eventsArePlaceholder={eventItems.length === 0}
-      executives={executiveItems.length > 0 ? executiveItems : placeholderExecutives}
-      executivesArePlaceholder={executiveItems.length === 0}
-      newsItems={newsItems.length > 0 ? newsItems : fallbackNewsItems}
-      stats={stats}
-    />
+    <Homepage events={eventItems} executives={executiveItems} newsItems={newsItems} stats={stats} />
   )
 }
 

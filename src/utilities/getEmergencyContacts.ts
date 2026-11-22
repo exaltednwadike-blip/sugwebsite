@@ -1,11 +1,7 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import {
-  emergencyContacts as placeholderContacts,
-  getPhoneHref,
-  type EmergencyContactSummary,
-} from '@/data/emergencyContacts'
+import { getPhoneHref, type EmergencyContactSummary } from '@/data/emergencyContacts'
 
 export async function getActiveEmergencyContacts(): Promise<EmergencyContactSummary[]> {
   const payload = await getPayload({ config: configPromise })
@@ -32,11 +28,9 @@ export async function getActiveEmergencyContacts(): Promise<EmergencyContactSumm
     altPhoneHref: contact.altPhone ? getPhoneHref(contact.altPhone) : null,
     description: contact.description || '',
     availability: contact.availability || '',
-    isPlaceholder: false,
   }))
 }
 
 export async function getEmergencyContacts(): Promise<EmergencyContactSummary[]> {
-  const contacts = await getActiveEmergencyContacts()
-  return contacts.length > 0 ? contacts : [...placeholderContacts]
+  return getActiveEmergencyContacts()
 }

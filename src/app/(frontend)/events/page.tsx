@@ -5,6 +5,7 @@ import Link from 'next/link'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { PageBanner } from '@/components/SUG/PageBanner'
+import { focalPosition } from '@/utilities/focalPosition'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { formatLagosDateTime } from '@/utilities/formatLagosDateTime'
 
@@ -97,13 +98,18 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                 <ul className="rs-rows rs-plain-list">
                   {monthEvents.map((event) => {
                     const date = getDateTile(event.startsAt)
-                    const banner = typeof event.banner === 'object' && event.banner ? event.banner : null
+                    const banner =
+                      typeof event.banner === 'object' && event.banner ? event.banner : null
                     const eventType = event.eventType ?? 'general'
 
                     return (
                       <li key={event.id}>
                         <article className="rs-row rs-event-row">
-                          <Link aria-label={`View ${event.title}`} className="rs-date-tile" href={`/events/${event.slug}`}>
+                          <Link
+                            aria-label={`View ${event.title}`}
+                            className="rs-date-tile"
+                            href={`/events/${event.slug}`}
+                          >
                             <strong>{date.day}</strong>
                             <span>{date.month}</span>
                           </Link>
@@ -114,7 +120,9 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                             </h3>
                             <p>
                               {event.venue || 'Venue to be announced'} &middot;{' '}
-                              <time dateTime={event.startsAt}>{formatLagosDateTime(event.startsAt)}</time>
+                              <time dateTime={event.startsAt}>
+                                {formatLagosDateTime(event.startsAt)}
+                              </time>
                               {event.endsAt && (
                                 <>
                                   {' '}
@@ -131,12 +139,17 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                             </p>
                           </div>
                           {banner?.url && (
-                            <Link aria-label={`View ${event.title}`} className="rs-event-thumb" href={`/events/${event.slug}`}>
+                            <Link
+                              aria-label={`View ${event.title}`}
+                              className="rs-event-thumb"
+                              href={`/events/${event.slug}`}
+                            >
                               <Image
                                 alt={banner.alt || ''}
                                 fill
                                 sizes="160px"
                                 src={getMediaUrl(banner.url, banner.updatedAt)}
+                                style={{ objectPosition: focalPosition(banner) }}
                                 unoptimized
                               />
                             </Link>
@@ -152,11 +165,11 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         ) : (
           <div className="rs-empty-state">
             <Image alt="" height={160} src="/images/empty-state.png" width={160} />
-            <h2>{isPast ? 'No past events yet' : 'Nothing on the calendar just yet'}</h2>
+            <h2>{isPast ? 'No past events to show' : 'No upcoming events right now'}</h2>
             <p>
               {isPast
-                ? 'Completed SUG events will appear here.'
-                : 'Published upcoming events will appear here. Please check back soon.'}
+                ? 'Events the Union has held will be listed here.'
+                : 'New Union events are announced here and on the homepage.'}
             </p>
           </div>
         )}

@@ -146,11 +146,11 @@ export default async function ResourcesPage({ searchParams }: ResourcesPageProps
         ) : (
           <div className="rs-empty-state">
             <Image alt="" height={160} src="/images/empty-state.png" width={160} />
-            <h2>{query || category ? 'No matching resources' : 'No Items Yet'}</h2>
+            <h2>{query || category ? 'No matching resources' : 'No resources to show'}</h2>
             <p>
               {query || category
                 ? 'Try another search or choose a different category.'
-                : 'Published SUG resources will appear here soon.'}
+                : 'There are no resources available right now.'}
             </p>
             {(query || category) && <Link className="rs-btn rs-btn-green" href="/resources">Clear filters</Link>}
           </div>

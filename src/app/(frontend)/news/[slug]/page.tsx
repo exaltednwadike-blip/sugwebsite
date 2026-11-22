@@ -72,10 +72,23 @@ export default async function NewsDetailPage({ params }: NewsDetailProps) {
               <time dateTime={publishedDate}>{formatDate(publishedDate)}</time>
             </p>
           </header>
-          <div className="rs-article-cover">
-            <Image alt={image?.alt || ''} fill priority sizes="(min-width: 800px) 800px, 100vw" src={src} unoptimized />
+          <div className="rs-article-cover rs-article-cover--full">
+            <Image
+              alt={image?.alt || ''}
+              height={image?.height || 900}
+              priority
+              sizes="(min-width: 800px) 800px, 100vw"
+              src={src}
+              unoptimized
+              width={image?.width || 1600}
+            />
           </div>
-          <RichText className="rs-article-body" data={post.content} enableGutter={false} enableProse />
+          <RichText
+            className="rs-article-body"
+            data={post.content}
+            enableGutter={false}
+            enableProse
+          />
         </article>
       </div>
     </main>

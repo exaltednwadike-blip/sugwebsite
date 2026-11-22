@@ -184,9 +184,6 @@ export function SiteHeader({
             ),
           )}
         </ul>
-        {contacts.some(({ isPlaceholder }) => isPlaceholder) && (
-          <p className="rs-dialog-note">Placeholder contact numbers - please verify before publishing.</p>
-        )}
         <Link className="rs-dialog-link" href="/contact">
           All contact information
         </Link>

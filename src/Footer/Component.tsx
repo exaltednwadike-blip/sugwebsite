@@ -3,11 +3,6 @@ import { getPayload } from 'payload'
 import Image from 'next/image'
 import Link from 'next/link'
 
-import {
-  placeholderContactEmail,
-  placeholderContactPhone,
-  placeholderSecretariatAddress,
-} from '@/data/homepageRoundTwo'
 import { getEmergencyContacts } from '@/utilities/getEmergencyContacts'
 
 export async function Footer() {
@@ -19,9 +14,9 @@ export async function Footer() {
     }),
     getEmergencyContacts(),
   ])
-  const address = settings.secretariatAddress || placeholderSecretariatAddress
-  const email = settings.contactEmail || placeholderContactEmail
-  const phone = settings.contactPhone || placeholderContactPhone
+  const address = settings.secretariatAddress
+  const email = settings.contactEmail
+  const phone = settings.contactPhone
   const year = new Date().getFullYear()
 
   return (
@@ -44,22 +39,22 @@ export async function Footer() {
           <Link href="/officials">Officials</Link>
           <Link href="/resources">Resources</Link>
         </nav>
-        <div className="rs-footer-col">
-          <h2>Emergency Numbers</h2>
-          {emergencyContacts.map(({ id, name, phone: number, phoneHref }) => (
-            <a href={phoneHref} key={id}>
-              {name}: {number}
-            </a>
-          ))}
-          {emergencyContacts.some(({ isPlaceholder }) => isPlaceholder) && (
-            <span className="rs-footer-note">Placeholder numbers - verify before use.</span>
-          )}
-        </div>
+        {emergencyContacts.length > 0 && (
+          <div className="rs-footer-col">
+            <h2>Emergency Numbers</h2>
+            {emergencyContacts.map(({ id, name, phone: number, phoneHref }) => (
+              <a href={phoneHref} key={id}>
+                {name}: {number}
+              </a>
+            ))}
+          </div>
+        )}
         <div className="rs-footer-col">
           <h2>Get in Touch</h2>
-          <a href={`mailto:${email}`}>{email}</a>
-          <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>
-          <address>{address}</address>
+          {email && <a href={`mailto:${email}`}>{email}</a>}
+          {phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a>}
+          {address && <address>{address}</address>}
+          <Link href="/contact">Contact page</Link>
           {settings.socialLinks?.map(({ id, label, url }) => (
             <a href={url} key={id ?? `${label}-${url}`} rel="noreferrer" target="_blank">
               {label}
@@ -68,7 +63,10 @@ export async function Footer() {
         </div>
       </div>
       <div className="rs-wrap rs-footer-bottom">
-        <p>&copy; {year} Student Union Government, University of Nigeria, Enugu Campus. All rights reserved.</p>
+        <p>
+          &copy; {year} Student Union Government, University of Nigeria, Enugu Campus. All rights
+          reserved.
+        </p>
       </div>
     </footer>
   )

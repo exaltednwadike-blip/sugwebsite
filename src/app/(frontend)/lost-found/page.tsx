@@ -95,7 +95,7 @@ export default async function LostFoundPage({ searchParams }: { searchParams: Se
             <p>
               {q || kind
                 ? 'Nothing matches your search. Try a different filter.'
-                : 'Nothing has been posted yet. Be the first to report an item.'}
+                : 'There are no items listed right now. Lost or found something? Report it.'}
             </p>
           </div>
         ) : (

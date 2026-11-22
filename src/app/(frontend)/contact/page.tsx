@@ -51,7 +51,7 @@ export default async function ContactPage() {
               )}
             </ul>
           ) : (
-            <p>Secretariat contact details have not been added yet.</p>
+            <p>Visit the SUG Secretariat on campus, University of Nigeria, Enugu Campus.</p>
           )}
           <p>
             Need to reach a specific executive? <Link href="/officials">Meet your officials</Link> and send

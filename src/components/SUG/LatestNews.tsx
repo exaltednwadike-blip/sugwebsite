@@ -26,7 +26,14 @@ export function LatestNews({ items }: { items: HomepageNewsItem[] }) {
             <article className="rs-news-card" key={item.headline}>
               <Link className="rs-news-link" href={href}>
                 <div className="rs-news-image">
-                  <Image alt="" fill sizes="(min-width: 900px) 33vw, 100vw" src={image} unoptimized />
+                  <Image
+                    alt=""
+                    fill
+                    sizes="(min-width: 900px) 33vw, 100vw"
+                    src={image}
+                    style={{ objectPosition: item.imagePosition ?? '50% 50%' }}
+                    unoptimized
+                  />
                 </div>
                 <div className="rs-news-body">
                   <div className="rs-news-meta">

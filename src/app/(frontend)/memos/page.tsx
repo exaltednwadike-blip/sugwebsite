@@ -94,11 +94,11 @@ export default async function MemosPage({ searchParams }: MemosPageProps) {
         ) : (
           <div className="rs-empty-state">
             <Image alt="" height={160} src="/images/empty-state.png" width={160} />
-            <h2>{query ? 'No matching memos' : 'No Items Yet'}</h2>
+            <h2>{query ? 'No matching memos' : 'No memos to show'}</h2>
             <p>
               {query
                 ? 'Try another title or reference number.'
-                : 'There are no memos at the moment. Check back later.'}
+                : 'There are no memos at the moment.'}
             </p>
             {query && <Link className="rs-btn rs-btn-green" href="/memos">Clear search</Link>}
           </div>
