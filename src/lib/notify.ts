@@ -38,7 +38,13 @@ async function recipients(req: PayloadRequest, kind: Kind): Promise<string[]> {
   return res.docs.map((u) => u.email).filter(Boolean)
 }
 
-async function send(to: string[], subject: string, lines: string[], path: string): Promise<void> {
+async function send(
+  to: string[],
+  subject: string,
+  lines: string[],
+  path: string,
+  replyTo?: string,
+): Promise<void> {
   const key = process.env.RESEND_API_KEY
   if (!key) {
     if (!warned) {
@@ -67,7 +73,14 @@ async function send(to: string[], subject: string, lines: string[], path: string
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to, subject, html, text }),
+      body: JSON.stringify({
+        from,
+        to,
+        subject,
+        html,
+        text,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
       signal: controller.signal,
     })
     if (!res.ok) {
@@ -166,19 +179,60 @@ export const notifyWelfareReply: CollectionAfterChangeHook = async ({ doc, opera
   return doc
 }
 
+/**
+ * Who receives a message sent to an official from their profile:
+ * NOTIFY_OVERRIDE_TO if set (Resend test mode can only deliver to the account owner),
+ * otherwise the official's public email, then the SUG contact email, then editors and admins.
+ */
+async function contactRecipients(
+  req: PayloadRequest,
+  member: { publicEmail?: string | null } | null,
+): Promise<string[]> {
+  if (process.env.NOTIFY_OVERRIDE_TO) return recipients(req, 'contact')
+  if (member?.publicEmail) return [member.publicEmail]
+
+  const settings = await req.payload
+    .findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
+    .catch(() => null)
+  if (settings?.contactEmail) return [settings.contactEmail]
+
+  return recipients(req, 'contact')
+}
+
 export const notifyContactMessage: CollectionAfterChangeHook = async ({ doc, operation, req }) => {
-  if (operation === 'create') {
-    const d = doc as { senderName?: string; subject?: string }
-    await alertStaff(
-      req,
-      'contact',
-      'New message to an executive',
+  if (operation !== 'create') return doc
+  const d = doc as {
+    member?: unknown
+    senderName?: string
+    senderEmail?: string
+    subject?: string
+    message?: string
+  }
+  try {
+    const id =
+      typeof d.member === 'object' && d.member ? (d.member as { id?: unknown }).id : d.member
+    const member =
+      typeof id === 'number' || typeof id === 'string'
+        ? await req.payload
+            .findByID({ collection: 'exco-members', id, depth: 0, overrideAccess: true })
+            .catch(() => null)
+        : null
+    const to = await contactRecipients(req, member)
+    await send(
+      to,
+      `Message for ${member?.fullName ?? 'an SUG official'}: ${d.subject ?? 'no subject'}`,
       [
-        `${d.senderName ?? 'Someone'} sent a message.`,
-        `Subject: ${d.subject ?? 'no subject'}.`,
+        `From: ${d.senderName ?? 'Someone'}${d.senderEmail ? ` (${d.senderEmail})` : ''}`,
+        `To: ${member ? `${member.fullName}, ${member.position}` : 'an SUG official'}`,
+        `Subject: ${d.subject ?? 'no subject'}`,
+        d.message ?? '',
+        'Reply to this email to answer the student directly.',
       ],
       '/admin/collections/exco-contact-messages',
+      d.senderEmail || undefined,
     )
+  } catch (err) {
+    console.error('Email alert error:', err instanceof Error ? err.message : 'unknown error')
   }
   return doc
 }
