@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { PageBanner } from '@/components/SUG/PageBanner'
-import { isHouseOffice, officeRank } from '@/lib/offices'
+import { isHouseOffice, isJudiciaryOffice, officeRank } from '@/lib/offices'
 import { getPhotoUrl } from '@/utilities/photoUrl'
 
 import './officials.css'
@@ -78,8 +78,11 @@ function OfficialCard({ member }: { member: Member }) {
 
 export default async function OfficialsPage() {
   const members = await loadMembers()
-  const executives = members.filter((m) => !isHouseOffice(m.office)).sort(byRank)
+  const executives = members
+    .filter((m) => !isHouseOffice(m.office) && !isJudiciaryOffice(m.office))
+    .sort(byRank)
   const house = members.filter((m) => isHouseOffice(m.office)).sort(byRank)
+  const judiciary = members.filter((m) => isJudiciaryOffice(m.office)).sort(byRank)
 
   return (
     <main className="rs-main">
@@ -120,6 +123,20 @@ export default async function OfficialsPage() {
                 </div>
               </section>
             ) : null}
+
+            {judiciary.length > 0 ? (
+              <section aria-labelledby="of-judiciary-title" className="of-section">
+                <h2 className="of-title" id="of-judiciary-title">
+                  The Judiciary
+                </h2>
+                <p className="of-sub">The judicial arm of the Student Union Government.</p>
+                <div className="rs-exec-grid">
+                  {judiciary.map((m) => (
+                    <OfficialCard key={m.id} member={m} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
           </>
         )}
       </div>
@@ -130,5 +147,5 @@ export default async function OfficialsPage() {
 export const metadata: Metadata = {
   title: 'SUG Officials | Student Union Government',
   description:
-    'Meet the executives and House members of the Student Union Government at UNN Enugu Campus.',
+    'Meet the executives, House members and Judiciary of the Student Union Government at UNN Enugu Campus.',
 }

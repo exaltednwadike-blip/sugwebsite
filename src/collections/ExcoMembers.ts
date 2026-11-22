@@ -1,7 +1,7 @@
 import { deleteChildren } from '@/lib/cascade'
 import type { CollectionConfig } from 'payload'
 
-import { ALL_OFFICES, officeLabel } from '../lib/offices'
+import { ALL_OFFICES, MEMBER_OFFICES, officeLabel } from '../lib/offices'
 import { isEditorOrAbove } from '../access/roles'
 
 export const ExcoMembers: CollectionConfig<'exco-members'> = {
@@ -30,10 +30,10 @@ export const ExcoMembers: CollectionConfig<'exco-members'> = {
           return data
         }
         const office = typeof data.office === 'string' ? data.office : ''
-        if (office && office !== 'house_member') {
+        if (office && !MEMBER_OFFICES.includes(office)) {
           data.position = officeLabel(office)
-        } else if (office === 'house_member' && !data.position) {
-          data.position = 'House Member'
+        } else if (MEMBER_OFFICES.includes(office) && !data.position) {
+          data.position = officeLabel(office)
         }
         return data
       },
@@ -51,7 +51,7 @@ export const ExcoMembers: CollectionConfig<'exco-members'> = {
       options: ALL_OFFICES.map((o) => ({ label: o.label, value: o.value })),
       admin: {
         description:
-          'Pick the office. Executives are listed first, then the House. The title is filled in for you.',
+          'Pick the office. Executives are listed first, then the House, then the Judiciary. The title is filled in for you.',
       },
     },
     {
@@ -59,8 +59,8 @@ export const ExcoMembers: CollectionConfig<'exco-members'> = {
       type: 'text',
       required: true,
       admin: {
-        description: 'Only needed for House Members, or if no office is chosen above.',
-        condition: (data) => !data?.office || data.office === 'house_member',
+        description: 'Only needed for House Members and Judges, or if no office is chosen above.',
+        condition: (data) => !data?.office || MEMBER_OFFICES.includes(data.office),
       },
     },
     {
@@ -88,7 +88,7 @@ export const ExcoMembers: CollectionConfig<'exco-members'> = {
       name: 'sortOrder',
       type: 'number',
       defaultValue: 0,
-      admin: { description: 'Used to order House Members. Lower numbers come first.' },
+      admin: { description: 'Used to order House Members and Judges. Lower numbers come first.' },
     },
     {
       name: 'isSpotlight',

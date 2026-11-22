@@ -17,7 +17,17 @@ export const HOUSE_OFFICES = [
   { value: 'house_member', label: 'House Member' },
 ] as const
 
-export const ALL_OFFICES = [...EXECUTIVE_OFFICES, ...HOUSE_OFFICES]
+export const JUDICIARY_OFFICES = [
+  { value: 'chief_judge', label: 'Chief Judge' },
+  { value: 'deputy_chief_judge', label: 'Deputy Chief Judge' },
+  { value: 'registrar', label: 'Registrar' },
+  { value: 'judiciary_member', label: 'Judge' },
+] as const
+
+export const ALL_OFFICES = [...EXECUTIVE_OFFICES, ...HOUSE_OFFICES, ...JUDICIARY_OFFICES]
+
+/** Offices where the admin types the position title themselves. */
+export const MEMBER_OFFICES: readonly string[] = ['house_member', 'judiciary_member']
 
 export function officeLabel(value: string): string {
   return ALL_OFFICES.find((o) => o.value === value)?.label ?? value
@@ -25,6 +35,10 @@ export function officeLabel(value: string): string {
 
 export function isHouseOffice(value: string | null | undefined): boolean {
   return HOUSE_OFFICES.some((o) => o.value === value)
+}
+
+export function isJudiciaryOffice(value: string | null | undefined): boolean {
+  return JUDICIARY_OFFICES.some((o) => o.value === value)
 }
 
 export function officeRank(value: string | null | undefined): number {

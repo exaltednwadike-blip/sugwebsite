@@ -896,7 +896,7 @@ export interface ExcoMember {
   id: number;
   fullName: string;
   /**
-   * Pick the office. Executives are listed first, then the House. The title is filled in for you.
+   * Pick the office. Executives are listed first, then the House, then the Judiciary. The title is filled in for you.
    */
   office?:
     | (
@@ -913,10 +913,14 @@ export interface ExcoMember {
         | 'deputy_speaker'
         | 'clerk'
         | 'house_member'
+        | 'chief_judge'
+        | 'deputy_chief_judge'
+        | 'registrar'
+        | 'judiciary_member'
       )
     | null;
   /**
-   * Only needed for House Members, or if no office is chosen above.
+   * Only needed for House Members and Judges, or if no office is chosen above.
    */
   position?: string | null;
   portfolio?: string | null;
@@ -925,7 +929,7 @@ export interface ExcoMember {
   publicEmail?: string | null;
   publicPhone?: string | null;
   /**
-   * Used to order House Members. Lower numbers come first.
+   * Used to order House Members and Judges. Lower numbers come first.
    */
   sortOrder?: number | null;
   isSpotlight?: boolean | null;
