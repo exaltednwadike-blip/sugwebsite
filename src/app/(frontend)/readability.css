@@ -64,6 +64,27 @@
   object-fit: contain;
 }
 
+/* Memos uploaded as a photo or scan */
+.rs-memo-image {
+  margin-top: 20px;
+  border: 1px solid var(--rs-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--rs-mint);
+}
+.rs-memo-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rs-memo-image p {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  color: var(--rs-muted);
+  background: #fff;
+}
+
 /* Homepage photo: UNEC gate sits right of centre, keep it in frame */
 .rs-hero-img {
   object-position: 62% 72%;

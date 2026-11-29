@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
 import { isEditorOrAbove } from '../access/roles'
+import { MEMO_FILE_TYPES } from '../lib/memoFiles'
 
 export const Memos: CollectionConfig<'memos'> = {
   slug: 'memos',
@@ -38,13 +39,18 @@ export const Memos: CollectionConfig<'memos'> = {
       type: 'textarea',
     },
     {
+      // Field keeps the name "pdf" so existing memos and the database stay as they are.
       name: 'pdf',
+      label: 'Memo file',
       type: 'upload',
       relationTo: 'media',
       required: true,
+      admin: {
+        description: 'Upload the memo as a PDF or as a photo/scan (JPG, PNG or WebP).',
+      },
       filterOptions: {
         mimeType: {
-          equals: 'application/pdf',
+          in: Object.keys(MEMO_FILE_TYPES),
         },
       },
     },

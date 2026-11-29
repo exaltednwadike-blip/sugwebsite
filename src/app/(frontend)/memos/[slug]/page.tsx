@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Download } from 'lucide-react'
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { isMemoImage } from '@/lib/memoFiles'
 import { formatDate } from '@/utilities/formatDate'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 type MemoDetailProps = {
   params: Promise<{
@@ -35,8 +38,9 @@ export default async function MemoDetailPage({ params }: MemoDetailProps) {
 
   if (!memo) notFound()
 
-  const pdf = typeof memo.pdf === 'object' && memo.pdf ? memo.pdf : null
-  if (!pdf?.url) notFound()
+  const file = typeof memo.pdf === 'object' && memo.pdf ? memo.pdf : null
+  if (!file?.url) notFound()
+  const isImage = isMemoImage(file.mimeType)
 
   const downloadHref = `/api/memos/${encodeURIComponent(memo.slug)}/download`
 
@@ -62,17 +66,39 @@ export default async function MemoDetailPage({ params }: MemoDetailProps) {
             </p>
             {memo.summary && <p className="rs-lead">{memo.summary}</p>}
             <a className="rs-btn rs-btn-green" href={downloadHref}>
-              <Download aria-hidden="true" size={18} /> Download memo PDF
+              <Download aria-hidden="true" size={18} />{' '}
+              {isImage ? 'Download memo' : 'Download memo PDF'}
             </a>
           </header>
 
-          <div className="rs-pdf">
-            <object aria-label={`PDF preview of ${memo.title}`} data={pdf.url} type="application/pdf">
-              <p>
-                Your browser cannot display this PDF. <a href={downloadHref}>Download the memo instead.</a>
-              </p>
-            </object>
-          </div>
+          {isImage ? (
+            <div className="rs-memo-image">
+              <a href={file.url} rel="noreferrer" target="_blank">
+                <Image
+                  alt={file.alt || `Memo ${memo.refNumber}: ${memo.title}`}
+                  height={file.height || 1400}
+                  sizes="(min-width: 900px) 860px, 100vw"
+                  src={getMediaUrl(file.url, file.updatedAt)}
+                  unoptimized
+                  width={file.width || 1000}
+                />
+              </a>
+              <p>Tap the memo to open it full size.</p>
+            </div>
+          ) : (
+            <div className="rs-pdf">
+              <object
+                aria-label={`PDF preview of ${memo.title}`}
+                data={file.url}
+                type="application/pdf"
+              >
+                <p>
+                  Your browser cannot display this PDF.{' '}
+                  <a href={downloadHref}>Download the memo instead.</a>
+                </p>
+              </object>
+            </div>
+          )}
         </article>
       </div>
     </main>
