@@ -907,6 +907,7 @@ export interface ExcoMember {
         | 'treasurer'
         | 'director_games'
         | 'director_welfare'
+        | 'director_transport'
         | 'pro'
         | 'assistant_secretary_general'
         | 'speaker'
@@ -988,6 +989,9 @@ export interface Memo {
   generateSlug?: boolean | null;
   slug: string;
   summary?: string | null;
+  /**
+   * Upload the memo as a PDF or as a photo/scan (JPG, PNG or WebP).
+   */
   pdf: number | Media;
   issuedBy?: string | null;
   issuedDate: string;

@@ -6,6 +6,7 @@ export const EXECUTIVE_OFFICES = [
   { value: 'treasurer', label: 'Treasurer' },
   { value: 'director_games', label: 'Director of Games' },
   { value: 'director_welfare', label: 'Director of Welfare' },
+  { value: 'director_transport', label: 'Director of Transport' },
   { value: 'pro', label: 'PRO' },
   { value: 'assistant_secretary_general', label: 'Assistant Secretary General' },
 ] as const
