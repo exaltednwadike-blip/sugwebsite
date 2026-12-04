@@ -46,3 +46,21 @@ export function officeRank(value: string | null | undefined): number {
   const index = ALL_OFFICES.findIndex((o) => o.value === value)
   return index === -1 ? 999 : index
 }
+
+/**
+ * House principal officers whose title is typed by the admin, in order of
+ * precedence after Speaker, Deputy Speaker and Clerk.
+ */
+const HOUSE_TITLE_ORDER: RegExp[] = [
+  /deputy\s+clerk/i,
+  /sergeant/i,
+  /chief\s+whip/i,
+  /majority\s+leader/i,
+  /minority\s+leader/i,
+]
+
+/** Rank of a House member's typed position title; other titles come after. */
+export function houseTitleRank(position: string | null | undefined): number {
+  const index = HOUSE_TITLE_ORDER.findIndex((re) => re.test(position ?? ''))
+  return index === -1 ? HOUSE_TITLE_ORDER.length : index
+}

@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { PageBanner } from '@/components/SUG/PageBanner'
-import { isHouseOffice, isJudiciaryOffice, officeRank } from '@/lib/offices'
+import { houseTitleRank, isHouseOffice, isJudiciaryOffice, officeRank } from '@/lib/offices'
 import { getPhotoUrl } from '@/utilities/photoUrl'
 
 import './officials.css'
@@ -41,6 +41,11 @@ function byRank(a: Member, b: Member): number {
   const ra = officeRank(a.office)
   const rb = officeRank(b.office)
   if (ra !== rb) return ra - rb
+  if (a.office === 'house_member') {
+    const ta = houseTitleRank(a.position)
+    const tb = houseTitleRank(b.position)
+    if (ta !== tb) return ta - tb
+  }
   const sa = a.sortOrder ?? 0
   const sb = b.sortOrder ?? 0
   if (sa !== sb) return sa - sb
