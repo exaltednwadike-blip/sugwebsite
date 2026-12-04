@@ -84,7 +84,8 @@ async function send(
       signal: controller.signal,
     })
     if (!res.ok) {
-      console.error('Email alert failed with status', res.status)
+      const detail = await res.text().catch(() => '')
+      console.error('Email alert failed with status', res.status, detail.slice(0, 300))
     }
   } catch {
     console.error('Email alert could not be sent.')

@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { s3Storage } from '@payloadcms/storage-s3'
 import sharp from 'sharp'
 import path from 'path'
@@ -31,6 +32,13 @@ import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Sender for admin emails (e.g. password reset). Uses the same NOTIFY_FROM as the alerts,
+// written as "Name <address>".
+const notifyFrom = process.env.NOTIFY_FROM || 'SUG Website <onboarding@resend.dev>'
+const fromMatch = notifyFrom.match(/^\s*(.*?)\s*<([^>]+)>\s*$/)
+const fromName = fromMatch?.[1] || 'SUG Website'
+const fromAddress = fromMatch?.[2] || notifyFrom.trim()
 
 export default buildConfig({
   admin: {
@@ -121,6 +129,15 @@ export default buildConfig({
     }),
   ],
   secret: process.env.PAYLOAD_SECRET,
+  ...(process.env.RESEND_API_KEY
+    ? {
+        email: resendAdapter({
+          apiKey: process.env.RESEND_API_KEY,
+          defaultFromAddress: fromAddress,
+          defaultFromName: fromName,
+        }),
+      }
+    : {}),
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
